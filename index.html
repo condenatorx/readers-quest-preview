@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Reader's Quest · preview</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: hidden; background: #1b1b1b; color: #eee; font: 15px/1.4 -apple-system, system-ui, sans-serif; }
+  main { width: 100%; max-width: 520px; margin: 0 auto; padding: 10px; }
+  #device { width: 100%; background: #d8d8d2; border-radius: 26px; padding: 12px; box-shadow: 0 6px 30px #000a; }
+  canvas { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; touch-action: none; }
+  .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  button { font: 600 14px system-ui; padding: 12px 6px; border-radius: 12px; border: 0; background: #eee; color: #111; }
+  button.quiet { background: #333; color: #bbb; }
+  p { color: #999; font-size: 13px; margin: 10px 4px; }
+  #loading { text-align: center; padding: 40px 0; color: #666; }
+</style>
+</head>
+<body>
+<main>
+  <div id="device"><canvas id="screen" width="1264" height="1680"></canvas><div id="loading">Loading the game…</div></div>
+  <div class="tools">
+    <button id="read">Pretend I read 30 pages</button>
+    <button id="hour">Skip ahead 1 hour</button>
+    <button id="reset" class="quiet">Reset</button>
+  </div>
+  <p>This is Doom's real game code, drawn as on the Kindle. Your progress here stays in this browser; the Kindle keeps its own game. Swipe left and right to change tabs.</p>
+</main>
+<script src="wasm_exec.js"></script>
+<script>
+  document.getElementById('reset').addEventListener('click', e => { if (!confirm('Start the preview game over?')) e.stopImmediatePropagation(); }, true);
+  const go = new Go();
+  fetch('quest.wasm').then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, go.importObject)).then(r => {
+    document.getElementById('loading').remove();
+    go.run(r.instance);
+  }).catch(e => { document.getElementById('loading').textContent = 'Could not load: ' + e; });
+</script>
+</body>
+</html>
